@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dapur Rasa Inventory Review · November 2026</title>
+<style>
+:root{
+  --bg:#F6F2E9; --surface:#FFFFFF; --ink:#22261F; --muted:#5E625A; --faint:#8A8C84;
+  --line:#E2DCCD; --line-soft:#EEE9DD;
+  --green:#1F4D3A; --green-2:#3E7259; --green-3:#8DB09D; --green-tint:#E6EEE8;
+  --amber:#A8711A; --amber-tint:#F6EBD5; --amber-bar:#C9922F;
+  --brick:#A3392B; --brick-tint:#F5E1DC;
+  --slate:#2F5F7E; --slate-tint:#DFEAF1;
+  --grey:#7A7C75; --taupe:#9A917F;
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:6px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+.num,td.n,.tab{font-variant-numeric:tabular-nums lining-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:3px}
+.wrap{max-width:1320px;margin:0 auto;padding:40px 32px 56px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header */
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:500;color:var(--green);font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0;letter-spacing:-.01em}
+.subtitle{font-family:var(--serif);font-style:italic;font-size:clamp(17px,1.8vw,21px);color:var(--ink);margin:8px 0 0}
+.meta{font-size:13.5px;color:var(--muted);text-align:right;line-height:1.6}
+.meta strong{color:var(--ink);font-weight:600}
+
+/* Summary strip */
+.strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin:28px 0 8px}
+.strip>div{padding:18px 22px;border-left:1px solid var(--line-soft)}
+.strip>div:first-child{border-left:0}
+.strip .k{font-size:13px;color:var(--muted);margin:0}
+.strip .v{font-family:var(--serif);font-size:34px;line-height:1.15;color:var(--green);margin:4px 0 2px}
+.strip .d{font-size:13px;color:var(--muted);margin:0}
+.strip .d .sh{color:var(--brick)} .strip .d .ex{color:var(--slate)}
+.scope{font-size:12.5px;color:var(--faint);margin:0 0 28px}
+
+/* Filters */
+.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 18px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:28px}
+.filters .lbl{width:100%;font-size:12.5px;color:var(--muted);margin:0}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.fld input[type=search],.fld select{height:36px;border:1px solid #CFC8B7;border-radius:5px;background:var(--surface);padding:0 10px;font-size:14px;color:var(--ink);min-width:170px}
+.fld input[type=search]{min-width:220px}
+.chk{display:flex;align-items:center;gap:8px;height:36px;font-size:14px;color:var(--ink);cursor:pointer}
+.chk input{width:17px;height:17px;accent-color:var(--green);margin:0}
+.btn{height:36px;padding:0 14px;border:1px solid var(--green);background:transparent;color:var(--green);border-radius:5px;cursor:pointer;font-size:14px}
+.btn:hover{background:var(--green-tint)}
+.showing{margin-left:auto;font-size:13px;color:var(--muted);align-self:center}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px 32px;align-items:start}
+.col{display:flex;flex-direction:column;gap:28px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
+.card h2{font-family:var(--serif);font-weight:500;color:var(--green);font-size:23px;margin:0;line-height:1.2}
+.card .sub{font-size:13px;color:var(--muted);margin:4px 0 0}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line-soft)}
+.tag{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 6px;white-space:nowrap}
+
+/* Legend */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+/* Variance chart */
+.vc-axis,.vc-row{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 76px;column-gap:14px;align-items:center}
+.vc-axis{font-size:11.5px;color:var(--faint);margin-bottom:4px}
+.vc-ticks{position:relative;height:16px}
+.vc-ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.vc-ticks span:first-child{transform:none}.vc-ticks span:last-child{transform:translateX(-100%)}
+ul.vc{list-style:none;margin:0;padding:0}
+ul.vc li{border-top:1px solid var(--line-soft)}
+ul.vc li:first-child{border-top:0}
+.vc-row{width:100%;background:none;border:0;padding:7px 4px;text-align:left;cursor:pointer;border-radius:4px}
+.vc-row:hover{background:#FAF7F0}
+.vc-row[aria-pressed=true]{background:var(--green-tint)}
+.vc-name{font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.vc-name small{display:block;font-size:11.5px;color:var(--faint)}
+.vc-track{position:relative;height:20px}
+.vc-track .grid-l{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line-soft)}
+.vc-track .zero{position:absolute;left:50%;top:-8px;bottom:-8px;width:1px;background:#9C9A90}
+.vc-bar{position:absolute;top:3px;height:14px;border-radius:2px}
+.vc-bar.short{background:var(--brick)} .vc-bar.excess{background:var(--slate)}
+.vc-dot{position:absolute;left:50%;top:6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--grey)}
+.vc-val{text-align:right;font-size:14px;font-weight:600;white-space:nowrap}
+.short-t{color:var(--brick)} .excess-t{color:var(--slate)} .match-t{color:var(--grey)}
+.vc-detail{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);column-gap:14px;padding:0 4px 10px;font-size:13px;color:var(--muted)}
+.vc-detail dl{grid-column:2;display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}
+.vc-detail dt{display:inline;color:var(--faint)} .vc-detail dd{display:inline;margin:0 0 0 4px;color:var(--ink);font-weight:600}
+.empty{padding:28px 8px;text-align:center;color:var(--muted);font-size:14px}
+.empty p{margin:0 0 12px}
+.caution{font-size:12.5px;color:var(--muted);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line-soft)}
+
+/* Watchlist */
+ul.wl{list-style:none;margin:0;padding:0}
+ul.wl li+li{border-top:1px solid var(--line-soft)}
+.wl-btn{width:100%;background:none;border:0;text-align:left;padding:10px 6px;cursor:pointer;border-radius:4px;display:block}
+.wl-btn:hover{background:#FAF7F0}
+.wl-btn[aria-pressed=true]{background:var(--green-tint)}
+.wl-top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.wl-top .nm{font-weight:600}
+.wl-top .q{white-space:nowrap;color:var(--ink)}
+.wl-top .q span{color:var(--faint)}
+.wl-bar{position:relative;height:6px;background:var(--amber-tint);border-radius:3px;margin:7px 0 4px;overflow:hidden}
+.wl-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--amber-bar);border-radius:3px}
+.wl-pct{font-size:12px;color:var(--amber)}
+
+/* Movement */
+.mv-title{font-size:16px;font-weight:600;margin:0}
+.mv-code{font-size:12.5px;color:var(--faint);margin:2px 0 12px}
+.mv-status{margin:0 0 16px;display:grid;gap:6px}
+.mv-status div{display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px;align-items:baseline}
+.mv-status dt{color:var(--faint)} .mv-status dd{margin:0;font-weight:600}
+.reorder-t{color:var(--amber)} .ok-t{color:var(--green-2)}
+.wf{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:200px;padding-top:20px;border-bottom:1px solid #9C9A90}
+.wf-col{position:relative}
+.wf-bar{position:absolute;left:12%;right:12%;border-radius:2px 2px 0 0;min-height:2px}
+.wf-bar.open,.wf-bar.exp{background:var(--green)}
+.wf-bar.rec{background:var(--green-3)}
+.wf-bar.iss{background:var(--taupe)}
+.wf-bar.wst{background:#C8B48E}
+.wf-bar.phy{background:var(--surface);border:2px solid var(--ink);border-bottom:0}
+.wf-bar.phy.short{border-color:var(--brick);background:var(--brick-tint)}
+.wf-bar.phy.excess{border-color:var(--slate);background:var(--slate-tint)}
+.wf-bar.phy.match{border-color:var(--grey);background:#EEEDE8}
+.wf-v{position:absolute;left:0;right:0;text-align:center;font-size:12px;font-weight:600;white-space:nowrap}
+.wf-ref{position:absolute;left:66.6%;right:0;border-top:1px dashed var(--ink);opacity:.55;pointer-events:none}
+.wf-lbls{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+.wf-lbls span{font-size:11.5px;line-height:1.25;color:var(--muted);text-align:center}
+.wf-note{font-size:12px;color:var(--faint);margin:10px 0 0}
+details.src{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:10px;font-size:13px}
+details.src summary{cursor:pointer;color:var(--green);font-weight:600}
+details.src table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+details.src td{padding:4px 4px;border-top:1px solid var(--line-soft);vertical-align:top}
+details.src td.n{text-align:right;white-space:nowrap}
+
+/* Table */
+.tbl-wrap{overflow-x:auto;margin:0 -4px}
+table.rec{width:100%;border-collapse:collapse;font-size:13.5px}
+table.rec caption{text-align:left;font-size:12.5px;color:var(--muted);padding:0 4px 8px}
+table.rec th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom}
+table.rec td{white-space:nowrap;padding:9px 6px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+table.rec th.n,table.rec td.n{text-align:right}
+table.rec tr.sel td{background:var(--green-tint)}
+table.rec .code{color:var(--muted);font-size:13px}
+.linkbtn{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:#C9C3B3;text-underline-offset:3px}
+.linkbtn:hover{text-decoration-color:var(--green);color:var(--green)}
+.st{display:flex;flex-direction:column;gap:2px;font-size:13px;white-space:nowrap}
+.flag{color:var(--amber);font-weight:600}
+
+/* Follow-up */
+ul.ws{list-style:none;margin:0;padding:0}
+ul.ws li{padding:9px 0;border-top:1px solid var(--line-soft)}
+ul.ws li:first-child{border-top:0;padding-top:0}
+.ws-top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.ws-top b{font-weight:600}
+.ws-meta{font-size:12.5px;color:var(--muted)}
+.ws-bar{height:4px;background:var(--line-soft);border-radius:2px;margin-top:6px;overflow:hidden}
+.ws-bar i{display:block;height:100%;background:#B59E74}
+.ws-total{display:flex;justify-content:space-between;font-size:14px;font-weight:600;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.po-counts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line-soft);border-radius:5px;margin-bottom:14px}
+.po-counts div{padding:10px 12px;border-left:1px solid var(--line-soft)}
+.po-counts div:first-child{border-left:0}
+.po-counts .v{font-family:var(--serif);font-size:24px;color:var(--green);line-height:1.1}
+.po-counts .k{font-size:12px;color:var(--muted)}
+h3.mini{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:14px 0 6px}
+ul.po{list-style:none;margin:0;padding:0}
+ul.po li{padding:9px 0;border-top:1px solid var(--line-soft);font-size:13.5px}
+ul.po li:first-child{border-top:0}
+.po-top{display:flex;justify-content:space-between;gap:8px}
+.po-top b{font-weight:600}
+.po-st{font-size:12.5px;font-weight:600;white-space:nowrap}
+.po-st.partial{color:var(--brick)} .po-st.late{color:var(--amber)} .po-st.ontime{color:var(--green-2)}
+.po-meta{font-size:12.5px;color:var(--muted)}
+.review{background:var(--amber-tint);border-left:3px solid var(--amber);padding:10px 12px;border-radius:0 4px 4px 0;font-size:13px;margin-top:6px}
+.review b{color:var(--amber)}
+
+/* Checks */
+footer.checks{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+footer.checks h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;font-weight:600}
+footer.checks ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}
+footer.checks .pass{color:var(--green-2);font-weight:600} footer.checks .fail{color:var(--brick);font-weight:600}
+footer.checks p{margin:10px 0 0}
+
+@media (max-width:1040px){
+  .grid{grid-template-columns:minmax(0,1fr) 320px}
+}
+@media (max-width:880px){
+  .wrap{padding:24px 16px 40px}
+  .grid{display:flex;flex-direction:column}
+  .col{display:contents}
+  .grid>.col>.card{min-width:0;max-width:100%}
+  .o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}
+  .strip{grid-template-columns:repeat(2,1fr)}
+  .strip>div:nth-child(3){border-left:0}
+  .strip>div:nth-child(n+3){border-top:1px solid var(--line-soft)}
+  .meta{text-align:left}
+  .showing{margin-left:0;width:100%}
+  .fld,.fld input[type=search],.fld select{min-width:0;width:100%}
+  .filters .fld{flex:1 1 160px}
+}
+@media (max-width:520px){
+  .card{padding:18px 16px}
+  .vc-axis,.vc-row{grid-template-columns:104px minmax(0,1fr) 62px;column-gap:8px}
+  .vc-detail{grid-template-columns:1fr}.vc-detail dl{grid-column:1}
+  .vc-name{font-size:13px}
+  .vc-ticks span:nth-child(2),.vc-ticks span:nth-child(4){display:none}
+  .strip .v{font-size:28px}
+  .strip>div{padding:14px 14px}
+}
+@media print{
+  body{background:#fff}.filters{display:none}
+  .card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <p class="eyebrow">Dapur Rasa Food &amp; Beverage Sdn. Bhd.</p>
+    <h1>Dapur Rasa Inventory Review</h1>
+    <p class="subtitle">Monthly Stock Reconciliation · November 2026</p>
+  </div>
+  <div class="meta">
+    <div>Reporting period <strong>1–30 November 2026</strong></div>
+    <div>Physical count <strong>30 November 2026</strong></div>
+    <div>Fictional training dataset</div>
+  </div>
+</header>
+
+<section class="strip" id="strip" aria-label="Monthly summary, full period"></section>
+<p class="scope">Summary figures cover all items for the full month and are not affected by the filters below.</p>
+
+<section class="filters" aria-label="Filters">
+  <p class="lbl">Filters apply to the Stock Variance chart and the Reconciliation table.</p>
+  <label class="fld">Search item
+    <input type="search" id="f-q" placeholder="Name or item code" autocomplete="off">
+  </label>
+  <label class="fld">Category
+    <select id="f-cat"><option value="all">All categories</option></select>
+  </label>
+  <label class="fld">Variance status
+    <select id="f-vs">
+      <option value="all">All statuses</option>
+      <option value="disc">Any discrepancy</option>
+      <option value="short">Shortage</option>
+      <option value="excess">Excess</option>
+      <option value="match">Matched</option>
+    </select>
+  </label>
+  <label class="chk"><input type="checkbox" id="f-below"> Below reorder level only</label>
+  <button type="button" class="btn" id="f-reset">Reset filters</button>
+  <span class="showing" id="showing" aria-live="polite"></span>
+</section>
+
+<main class="grid">
+  <div class="col">
+  <section class="card o1" aria-labelledby="h-var">
+    <div class="card-head">
+      <div>
+        <h2 id="h-var">Stock Variance</h2>
+        <p class="sub">Physical count vs expected closing stock, as % of expected. Select a row for quantities.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <label class="fld" style="flex-direction:row;align-items:center;gap:8px">Sort
+          <select id="f-sort" style="min-width:0">
+            <option value="abs">Largest variance % first</option>
+            <option value="signed">Shortages first</option>
+            <option value="name">Item name</option>
+          </select>
+        </label>
+        <div class="legend" aria-hidden="true">
+          <span><i class="sw" style="background:var(--brick)"></i>▼ Shortage</span>
+          <span><i class="sw" style="background:var(--slate)"></i>▲ Excess</span>
+          <span><i class="sw" style="background:var(--grey);border-radius:50%"></i>● Matched</span>
+        </div>
+      </div>
+    </div>
+    <div class="vc-axis" aria-hidden="true"><span>Item</span><div class="vc-ticks" id="vc-ticks"></div><span style="text-align:right">Variance</span></div>
+    <ul class="vc" id="vc" aria-label="Stock variance by item. Use arrow keys to move, Enter to select."></ul>
+    <p class="caution">Variances are unreconciled differences between records and the count. They are not confirmed losses; recount and check source documents before drawing conclusions.</p>
+  </section>
+
+  <section class="card o4" aria-labelledby="h-tbl">
+    <div class="card-head">
+      <div>
+        <h2 id="h-tbl">Reconciliation</h2>
+        <p class="sub">Expected closing = Opening + Received − Issued − Recorded wastage. Variance = Physical count − Expected.</p>
+      </div>
+    </div>
+    <div class="tbl-wrap" id="tbl"></div>
+  </section>
+  </div>
+  <div class="col">
+    <section class="card o2" aria-labelledby="h-wl">
+      <div class="card-head">
+        <div>
+          <h2 id="h-wl">Reorder Watchlist</h2>
+          <p class="sub">Physical count below reorder level, lowest cover first.</p>
+        </div>
+        <span class="tag">Full month</span>
+      </div>
+      <ul class="wl" id="wl" aria-label="Items below reorder level"></ul>
+    </section>
+
+    <section class="card o3" aria-labelledby="h-mv">
+      <div class="card-head">
+        <div>
+          <h2 id="h-mv">Stock Movement</h2>
+          <p class="sub">Selected item, 1–30 November.</p>
+        </div>
+      </div>
+      <div id="mv" aria-live="polite"></div>
+    </section>
+    <section class="card o5" aria-labelledby="h-ws">
+      <div class="card-head">
+        <div>
+          <h2 id="h-ws">Recorded Wastage</h2>
+          <p class="sub">Quantity × unit cost, from wastage records.</p>
+        </div>
+        <span class="tag">Full month</span>
+      </div>
+      <div id="ws"></div>
+    </section>
+    <section class="card o6" aria-labelledby="h-po">
+      <div class="card-head">
+        <div>
+          <h2 id="h-po">Supplier Follow-up</h2>
+          <p class="sub">Purchase order status as recorded in the workbook.</p>
+        </div>
+        <span class="tag">Full month</span>
+      </div>
+      <div id="po"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="checks" aria-labelledby="h-chk">
+  <h2 id="h-chk">Data checks</h2>
+  <ul id="checks"></ul>
+  <p id="xcheck"></p>
+  <p>Source: BTOP_Dummy_FnB_Inventory_Dataset.xlsx: Stock Master, Stock Transactions, Physical Count and Purchase Orders, joined by item code. All names and figures are fictional.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Embedded workbook data ---------- */
+// Stock Master: code, name, category, unit, opening, reorder, unit cost (RM), preferred supplier
+var MASTER=[
+["ING001","Chicken Breast","Meat & Poultry","kg",40,25,18.50,"FreshFarm Supplies"],
+["ING002","Chicken Thigh","Meat & Poultry","kg",35,20,15.80,"FreshFarm Supplies"],
+["ING003","Beef","Meat & Poultry","kg",22,15,32.00,"FreshFarm Supplies"],
+["ING004","Cooking Oil","Dry Goods","litre",25,18,7.20,"Maju Food Trading"],
+["ING005","Jasmine Rice","Dry Goods","kg",80,40,4.20,"Maju Food Trading"],
+["ING006","Tomato Sauce","Sauces","bottle",18,12,6.50,"Maju Food Trading"],
+["ING007","Chilli Sauce","Sauces","bottle",20,12,7.00,"Maju Food Trading"],
+["ING008","Fresh Tomato","Vegetables","kg",30,15,5.50,"Green Basket Produce"],
+["ING009","Onion","Vegetables","kg",25,15,4.80,"Green Basket Produce"],
+["ING010","Lettuce","Vegetables","kg",12,8,8.00,"Green Basket Produce"],
+["ING011","Mineral Water 500ml","Beverages","carton",12,10,15.00,"CoolDrinks Distributor"],
+["ING012","Orange Juice","Beverages","carton",10,8,28.00,"CoolDrinks Distributor"],
+["PKG001","Paper Cups","Packaging","unit",500,300,0.12,"PackPro Enterprise"],
+["PKG002","Food Containers","Packaging","unit",400,250,0.25,"PackPro Enterprise"],
+["CLN001","Dishwashing Liquid","Cleaning","bottle",15,8,9.50,"CleanCo Supplies"]
+];
+// Stock Transactions: date, reference, item code, type, quantity, supplier/department, remarks
+var TX=[
+["2026-11-02","GRN-001","ING001","Stock Received",30,"FreshFarm Supplies","Scheduled delivery"],
+["2026-11-03","ISS-001","ING001","Stock Issued",22,"Kitchen","Daily kitchen requisition"],
+["2026-11-05","GRN-002","ING001","Stock Received",30,"FreshFarm Supplies","Additional order"],
+["2026-11-07","ISS-002","ING001","Stock Issued",28,"Kitchen","Weekend demand"],
+["2026-11-12","WST-001","ING001","Wastage",2,"Kitchen","Damaged packaging; recorded"],
+["2026-11-18","ISS-003","ING001","Stock Issued",26,"Kitchen","Daily kitchen requisition"],
+["2026-11-04","GRN-003","ING002","Stock Received",25,"FreshFarm Supplies","Scheduled delivery"],
+["2026-11-06","ISS-004","ING002","Stock Issued",18,"Kitchen","Daily kitchen requisition"],
+["2026-11-15","ISS-005","ING002","Stock Issued",20,"Kitchen","Weekend demand"],
+["2026-11-08","GRN-004","ING003","Stock Received",15,"FreshFarm Supplies","Partial delivery"],
+["2026-11-10","ISS-006","ING003","Stock Issued",12,"Kitchen","Daily kitchen requisition"],
+["2026-11-20","ISS-007","ING003","Stock Issued",9,"Kitchen","Daily kitchen requisition"],
+["2026-11-03","GRN-005","ING004","Stock Received",20,"Maju Food Trading","Scheduled delivery"],
+["2026-11-05","ISS-008","ING004","Stock Issued",15,"Kitchen","Daily kitchen requisition"],
+["2026-11-16","ISS-009","ING004","Stock Issued",12,"Kitchen","Daily kitchen requisition"],
+["2026-11-06","GRN-006","ING005","Stock Received",50,"Maju Food Trading","Scheduled delivery"],
+["2026-11-08","ISS-010","ING005","Stock Issued",35,"Kitchen","Daily kitchen requisition"],
+["2026-11-18","ISS-011","ING005","Stock Issued",40,"Kitchen","Daily kitchen requisition"],
+["2026-11-04","GRN-007","ING006","Stock Received",18,"Maju Food Trading","Scheduled delivery"],
+["2026-11-09","ISS-012","ING006","Stock Issued",12,"Kitchen","Daily kitchen requisition"],
+["2026-11-22","ISS-013","ING006","Stock Issued",8,"Kitchen","Daily kitchen requisition"],
+["2026-11-05","GRN-008","ING007","Stock Received",12,"Maju Food Trading","Scheduled delivery"],
+["2026-11-10","ISS-014","ING007","Stock Issued",10,"Kitchen","Daily kitchen requisition"],
+["2026-11-21","ISS-015","ING007","Stock Issued",9,"Kitchen","Daily kitchen requisition"],
+["2026-11-02","GRN-009","ING008","Stock Received",25,"Green Basket Produce","Scheduled delivery"],
+["2026-11-06","ISS-016","ING008","Stock Issued",20,"Kitchen","Daily kitchen requisition"],
+["2026-11-13","WST-002","ING008","Wastage",3,"Kitchen","Overripe produce; recorded"],
+["2026-11-19","ISS-017","ING008","Stock Issued",18,"Kitchen","Daily kitchen requisition"],
+["2026-11-03","GRN-010","ING009","Stock Received",20,"Green Basket Produce","Scheduled delivery"],
+["2026-11-07","ISS-018","ING009","Stock Issued",15,"Kitchen","Daily kitchen requisition"],
+["2026-11-17","ISS-019","ING009","Stock Issued",12,"Kitchen","Daily kitchen requisition"],
+["2026-11-04","GRN-011","ING010","Stock Received",10,"Green Basket Produce","Scheduled delivery"],
+["2026-11-08","ISS-020","ING010","Stock Issued",8,"Kitchen","Daily kitchen requisition"],
+["2026-11-16","WST-003","ING010","Wastage",2,"Kitchen","Wilted leaves; recorded"],
+["2026-11-05","GRN-012","ING011","Stock Received",12,"CoolDrinks Distributor","Delivery arrived one day late"],
+["2026-11-09","ISS-021","ING011","Stock Issued",10,"Service Counter","Daily outlet usage"],
+["2026-11-20","ISS-022","ING011","Stock Issued",8,"Service Counter","Daily outlet usage"],
+["2026-11-07","GRN-013","ING012","Stock Received",10,"CoolDrinks Distributor","Scheduled delivery"],
+["2026-11-12","ISS-023","ING012","Stock Issued",7,"Service Counter","Daily outlet usage"],
+["2026-11-22","ISS-024","ING012","Stock Issued",6,"Service Counter","Daily outlet usage"],
+["2026-11-03","GRN-014","PKG001","Stock Received",500,"PackPro Enterprise","Scheduled delivery"],
+["2026-11-08","ISS-025","PKG001","Stock Issued",350,"Service Counter","Daily usage"],
+["2026-11-18","ISS-026","PKG001","Stock Issued",400,"Service Counter","Additional usage"],
+["2026-11-04","GRN-015","PKG002","Stock Received",300,"PackPro Enterprise","Scheduled delivery"],
+["2026-11-09","ISS-027","PKG002","Stock Issued",250,"Kitchen","Daily usage"],
+["2026-11-19","ISS-028","PKG002","Stock Issued",220,"Kitchen","Additional usage"],
+["2026-11-06","GRN-016","CLN001","Stock Received",10,"CleanCo Supplies","Scheduled delivery"],
+["2026-11-11","ISS-029","CLN001","Stock Issued",8,"Cleaning Team","Monthly usage"],
+["2026-11-23","ISS-030","CLN001","Stock Issued",6,"Cleaning Team","Additional usage"]
+];
+// Physical Count (30 Nov 2026): item code, expected closing per sheet, physical count, counter, remarks
+var COUNT=[
+["ING001",22,20,"Storekeeper","Recount recommended; possible unrecorded usage"],
+["ING002",22,19,"Storekeeper","Shortage noted; check kitchen requisitions"],
+["ING003",16,16,"Storekeeper","Count appears consistent"],
+["ING004",18,19,"Storekeeper","Small excess; verify unit measurement"],
+["ING005",55,53,"Storekeeper","Shortage noted; review issue records"],
+["ING006",16,16,"Storekeeper","Count appears consistent"],
+["ING007",13,12,"Storekeeper","Shortage noted; check issue documentation"],
+["ING008",14,12,"Storekeeper","Shortage noted; review produce wastage"],
+["ING009",18,17,"Storekeeper","Small shortage; recount recommended"],
+["ING010",12,12,"Storekeeper","Count appears consistent"],
+["ING011",6,8,"Storekeeper","Excess recorded; verify receiving and issue records"],
+["ING012",7,6,"Storekeeper","Shortage noted; review service counter usage"],
+["PKG001",250,230,"Storekeeper","Shortage noted; check unrecorded usage"],
+["PKG002",230,215,"Storekeeper","Shortage noted; check outlet transfer records"],
+["CLN001",11,11,"Storekeeper","Count appears consistent"]
+];
+// Purchase Orders: PO, order date, supplier, item code, item name, ordered, received, expected delivery, actual delivery, status, remarks
+var PO=[
+["PO-101","2026-11-01","FreshFarm Supplies","ING001","Chicken Breast",30,30,"2026-11-02","2026-11-02","On time","Complete delivery"],
+["PO-102","2026-11-04","FreshFarm Supplies","ING002","Chicken Thigh",30,25,"2026-11-05","2026-11-04","Partial","5 kg outstanding"],
+["PO-103","2026-11-07","FreshFarm Supplies","ING003","Beef",20,15,"2026-11-08","2026-11-08","Partial","5 kg outstanding"],
+["PO-104","2026-11-02","Maju Food Trading","ING004","Cooking Oil",20,20,"2026-11-03","2026-11-03","On time","Complete delivery"],
+["PO-105","2026-11-05","Maju Food Trading","ING005","Jasmine Rice",50,50,"2026-11-06","2026-11-06","On time","Complete delivery"],
+["PO-106","2026-11-03","Green Basket Produce","ING008","Fresh Tomato",25,25,"2026-11-02","2026-11-02","On time","Complete delivery"],
+["PO-107","2026-11-04","CoolDrinks Distributor","ING011","Mineral Water 500ml",12,12,"2026-11-04","2026-11-05","Late","One day late"],
+["PO-108","2026-11-03","PackPro Enterprise","PKG001","Paper Cups",500,500,"2026-11-03","2026-11-03","On time","Complete delivery"],
+["PO-109","2026-11-03","PackPro Enterprise","PKG002","Food Containers",300,300,"2026-11-04","2026-11-04","On time","Complete delivery"]
+];
+
+/* ---------- Helpers ---------- */
+var MINUS="−";
+function r4(n){return Math.round(n*10000)/10000}
+function fq(n){n=r4(Math.abs(n));return Number.isInteger(n)?n.toLocaleString("en-MY"):n.toLocaleString("en-MY",{maximumFractionDigits:2})}
+function sq(n){return n>0?"+"+fq(n):n<0?MINUS+fq(n):"0"}
+function unitOf(u,n){if(u==="kg")return "kg";return Math.abs(n)===1?u:u+"s"}
+function qu(n,u){return fq(n)+" "+unitOf(u,n)}
+function squ(n,u){return sq(n)+" "+unitOf(u,n)}
+function rm(n){return "RM "+Math.abs(n).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function pctTxt(p){if(p===null)return "N/A";var a=Math.abs(p).toFixed(1);if(a==="0.0")return "0.0%";return (p>0?"+":MINUS)+a+"%"}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fd(s){var p=s.split("-");return (+p[2])+" "+MON[+p[1]-1]}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var SIGN={short:"▼",excess:"▲",match:"●"};
+var STLBL={short:"Shortage",excess:"Excess",match:"Matched"};
+
+/* ---------- Join & compute ---------- */
+var countMap={};COUNT.forEach(function(c){countMap[c[0]]=c});
+var items=MASTER.map(function(m){
+  var code=m[0],tx=TX.filter(function(t){return t[2]===code});
+  var rec=0,iss=0,wst=0;
+  tx.forEach(function(t){if(t[3]==="Stock Received")rec+=t[4];else if(t[3]==="Stock Issued")iss+=t[4];else if(t[3]==="Wastage")wst+=t[4]});
+  var expected=r4(m[4]+rec-iss-wst);
+  var c=countMap[code];
+  var physical=c?c[2]:null;
+  var variance=physical===null?null:r4(physical-expected);
+  var pct=(variance===null||expected===0)?null:variance/expected*100;
+  var status=variance===null?"match":variance<0?"short":variance>0?"excess":"match";
+  return {code:code,name:m[1],cat:m[2],unit:m[3],opening:m[4],reorder:m[5],cost:m[6],supplier:m[7],
+    received:rec,issued:iss,wastage:wst,expected:expected,physical:physical,variance:variance,pct:pct,status:status,
+    below:physical!==null&&physical<m[5],sheetExpected:c?c[1]:null,
+    mismatch:!c||Math.abs(c[1]-expected)>1e-9,countRemark:c?c[4]:"No physical count record",
+    wasteCost:r4(wst*m[6]),tx:tx};
+});
+var byCode={};items.forEach(function(i){byCode[i.code]=i});
+
+/* ---------- State ---------- */
+var DEFAULT={q:"",cat:"all",vs:"all",below:false};
+var state={q:"",cat:"all",vs:"all",below:false,sort:"abs",sel:"ING011"};
+
+function passes(i){
+  if(state.q){var q=state.q.toLowerCase();if(i.name.toLowerCase().indexOf(q)<0&&i.code.toLowerCase().indexOf(q)<0)return false}
+  if(state.cat!=="all"&&i.cat!==state.cat)return false;
+  if(state.vs==="disc"&&i.status==="match")return false;
+  if(state.vs!=="all"&&state.vs!=="disc"&&i.status!==state.vs)return false;
+  if(state.below&&!i.below)return false;
+  return true;
+}
+function sorted(list){
+  var a=list.slice();
+  a.sort(function(x,y){
+    if(state.sort==="name")return x.name.localeCompare(y.name);
+    if(x.pct===null&&y.pct!==null)return 1;if(y.pct===null&&x.pct!==null)return -1;
+    if(state.sort==="signed"){var d=(x.pct||0)-(y.pct||0);if(Math.abs(d)>1e-9)return d}
+    else{var e=Math.abs(y.pct||0)-Math.abs(x.pct||0);if(Math.abs(e)>1e-9)return e}
+    return x.name.localeCompare(y.name);
+  });
+  return a;
+}
+
+/* ---------- Summary strip ---------- */
+function renderStrip(){
+  var nShort=items.filter(function(i){return i.status==="short"}).length;
+  var nEx=items.filter(function(i){return i.status==="excess"}).length;
+  var nBelow=items.filter(function(i){return i.below}).length;
+  var wItems=items.filter(function(i){return i.wastage>0});
+  var wCost=items.reduce(function(s,i){return s+i.wasteCost},0);
+  var counted=items.filter(function(i){return i.physical!==null}).length;
+  document.getElementById("strip").innerHTML=
+   '<div><p class="k">Items counted</p><p class="v num">'+counted+'</p><p class="d">Physical count, 30 Nov</p></div>'+
+   '<div><p class="k">Items with discrepancies</p><p class="v num">'+(nShort+nEx)+'</p><p class="d"><span class="sh">'+SIGN.short+' '+nShort+' shortages</span> · <span class="ex">'+SIGN.excess+' '+nEx+' excesses</span></p></div>'+
+   '<div><p class="k">Below reorder level</p><p class="v num">'+nBelow+'</p><p class="d">Physical count &lt; reorder level</p></div>'+
+   '<div><p class="k">Recorded wastage cost</p><p class="v num">'+rm(wCost)+'</p><p class="d">'+wItems.length+' items with wastage records</p></div>';
+}
+
+/* ---------- Variance chart ---------- */
+var maxAbs=Math.max.apply(null,items.map(function(i){return i.pct===null?0:Math.abs(i.pct)}));
+var scaleMax=Math.max(10,Math.ceil(maxAbs/10)*10);
+(function(){
+  var t=[-scaleMax,-scaleMax/2,0,scaleMax/2,scaleMax],h="";
+  t.forEach(function(v){var left=(v+scaleMax)/(2*scaleMax)*100;h+='<span style="left:'+left+'%">'+(v>0?"+":v<0?MINUS:"")+Math.abs(v)+'%</span>'});
+  document.getElementById("vc-ticks").innerHTML=h;
+})();
+
+function renderChart(list){
+  var el=document.getElementById("vc");
+  if(!list.length){el.innerHTML='<li class="empty"><p>No items match the current filters.</p><button type="button" class="btn" data-reset>Reset filters</button></li>';return}
+  var grid='';[0.25,0.75].forEach(function(f){grid+='<i class="grid-l" style="left:'+(f*100)+'%"></i>'});
+  el.innerHTML=sorted(list).map(function(i){
+    var sel=i.code===state.sel,bar="";
+    if(i.pct===null){bar='';}
+    else if(i.status==="match"){bar='<i class="vc-dot"></i>'}
+    else{var w=Math.min(50,Math.abs(i.pct)/scaleMax*50);
+      bar='<i class="vc-bar '+i.status+'" style="'+(i.pct<0?'left:'+(50-w)+'%':'left:50%')+';width:'+w+'%"></i>'}
+    var lab=i.name+', '+STLBL[i.status]+', variance '+pctTxt(i.pct).replace(MINUS,"minus ")+(i.below?', below reorder level':'');
+    var h='<li><button type="button" class="vc-row" data-area="vc" data-code="'+i.code+'" aria-pressed="'+sel+'" aria-label="'+esc(lab)+'">'+
+      '<span class="vc-name">'+esc(i.name)+'<small>'+i.code+(i.below?' · ⚠ below reorder':'')+'</small></span>'+
+      '<span class="vc-track"><i class="zero"></i>'+grid+bar+'</span>'+
+      '<span class="vc-val '+i.status+'-t">'+SIGN[i.status]+' '+pctTxt(i.pct)+'</span></button>';
+    if(sel){
+      h+='<div class="vc-detail"><span></span><dl>'+
+        '<div><dt>Expected</dt><dd>'+qu(i.expected,i.unit)+'</dd></div>'+
+        '<div><dt>Physical count</dt><dd>'+qu(i.physical,i.unit)+'</dd></div>'+
+        '<div><dt>Variance</dt><dd class="'+i.status+'-t">'+squ(i.variance,i.unit)+'</dd></div></dl></div>';
+    }
+    return h+'</li>';
+  }).join("");
+}
+
+/* ---------- Watchlist ---------- */
+function renderWatch(){
+  var list=items.filter(function(i){return i.below}).map(function(i){i.cover=i.physical/i.reorder*100;return i});
+  list.sort(function(a,b){return a.cover-b.cover||a.name.localeCompare(b.name)});
+  var el=document.getElementById("wl");
+  if(!list.length){el.innerHTML='<li class="empty">No items are below their reorder level.</li>';return}
+  el.innerHTML=list.map(function(i){
+    var sel=i.code===state.sel;
+    return '<li><button type="button" class="wl-btn" data-area="wl" data-code="'+i.code+'" aria-pressed="'+sel+'" aria-label="'+esc(i.name+': '+qu(i.physical,i.unit)+' counted, reorder level '+qu(i.reorder,i.unit)+', '+Math.round(i.cover)+' percent of reorder level')+'">'+
+      '<span class="wl-top"><span class="nm">'+esc(i.name)+'</span><span class="q num">'+fq(i.physical)+' <span>/ '+qu(i.reorder,i.unit)+'</span></span></span>'+
+      '<span class="wl-bar" aria-hidden="true"><i style="width:'+Math.min(100,i.cover)+'%"></i></span>'+
+      '<span class="wl-pct">⚠ '+Math.round(i.cover)+'% of reorder level · short by '+qu(i.reorder-i.physical,i.unit)+'</span></button></li>';
+  }).join("");
+}
+
+/* ---------- Stock movement ---------- */
+function renderMovement(){
+  var i=byCode[state.sel],el=document.getElementById("mv");
+  if(!i){el.innerHTML='<p class="empty">Select an item to see its movement.</p>';return}
+  var steps=[
+    {k:"open",lbl:"Opening",v:i.opening,lo:0,hi:i.opening,t:fq(i.opening)},
+    {k:"rec",lbl:"Received",v:i.received,lo:i.opening,hi:i.opening+i.received,t:"+"+fq(i.received)},
+    {k:"iss",lbl:"Issued",v:i.issued,lo:i.opening+i.received-i.issued,hi:i.opening+i.received,t:(i.issued?MINUS:"")+fq(i.issued)},
+    {k:"wst",lbl:"Wastage",v:i.wastage,lo:i.expected,hi:i.expected+i.wastage,t:(i.wastage?MINUS:"")+fq(i.wastage)},
+    {k:"exp",lbl:"Expected closing",v:i.expected,lo:0,hi:i.expected,t:fq(i.expected)},
+    {k:"phy "+i.status,lbl:"Physical count",v:i.physical,lo:0,hi:i.physical,t:fq(i.physical)}
+  ];
+  var max=Math.max(i.opening+i.received,i.opening,i.physical,1);
+  var H=180;
+  var cols=steps.map(function(s){
+    var lo=Math.min(s.lo,s.hi),hi=Math.max(s.lo,s.hi);
+    var b=lo/max*H,h=Math.max((hi-lo)/max*H,2);
+    return '<div class="wf-col"><i class="wf-bar '+s.k+'" style="bottom:'+b+'px;height:'+h+'px"></i><span class="wf-v num" style="bottom:'+(b+h+3)+'px">'+s.t+'</span></div>';
+  }).join("");
+  var ref='<i class="wf-ref" style="bottom:'+(i.expected/max*H)+'px"></i>';
+  var vs='<span class="'+i.status+'-t">'+SIGN[i.status]+' '+STLBL[i.status]+(i.status!=="match"?' · '+squ(i.variance,i.unit)+' ('+pctTxt(i.pct)+')':' · no variance')+'</span>';
+  var ro=i.below?'<span class="reorder-t">⚠ Below reorder · '+fq(i.physical)+' of '+qu(i.reorder,i.unit)+'</span>':'<span class="ok-t">✓ At or above reorder · '+fq(i.physical)+' vs '+qu(i.reorder,i.unit)+'</span>';
+  var mm=i.mismatch?'<div><dt>Cross-check</dt><dd class="flag">⚑ Calculated expected '+fq(i.expected)+' differs from count sheet '+(i.sheetExpected===null?'(missing)':fq(i.sheetExpected))+'</dd></div>':'';
+  var rows=i.tx.slice().sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0}).map(function(t){
+    var s=t[3]==="Stock Received"?"+":MINUS;
+    return '<tr><td>'+fd(t[0])+'</td><td>'+t[1]+'</td><td>'+esc(t[3])+'<br><span style="color:var(--faint)">'+esc(t[6])+'</span></td><td class="n">'+s+fq(t[4])+'</td></tr>';
+  }).join("");
+  el.innerHTML='<p class="mv-title">'+esc(i.name)+'</p><p class="mv-code">'+i.code+' · '+esc(i.cat)+' · unit: '+i.unit+'</p>'+
+    '<dl class="mv-status"><div><dt>Count variance</dt><dd>'+vs+'</dd></div><div><dt>Reorder</dt><dd>'+ro+'</dd></div>'+mm+'</dl>'+
+    '<div class="wf" role="img" aria-label="'+esc('Opening '+qu(i.opening,i.unit)+', received '+fq(i.received)+', issued '+fq(i.issued)+', wastage '+fq(i.wastage)+', expected closing '+fq(i.expected)+', physical count '+qu(i.physical,i.unit))+'">'+cols+ref+'</div>'+
+    '<div class="wf-lbls" aria-hidden="true">'+steps.map(function(s){return '<span>'+s.lbl+'</span>'}).join("")+'</div>'+
+    '<p class="wf-note">Quantities in '+unitOf(i.unit,2)+'. Dashed line marks expected closing. Count remark: '+esc(i.countRemark)+'.</p>'+
+    '<details class="src"><summary>Source transactions ('+i.tx.length+')</summary><table><tbody>'+rows+'</tbody></table></details>';
+}
+
+/* ---------- Table ---------- */
+function renderTable(list){
+  var el=document.getElementById("tbl");
+  if(!list.length){el.innerHTML='<div class="empty"><p>No items match the current filters. Try a different search or category.</p><button type="button" class="btn" data-reset>Reset filters</button></div>';return}
+  var body=sorted(list).map(function(i){
+    var st='<span class="'+i.status+'-t">'+SIGN[i.status]+' '+STLBL[i.status]+'</span>';
+    if(i.below)st+='<span class="reorder-t">⚠ Below reorder</span>';
+    if(i.mismatch)st+='<span class="flag">⚑ Check expected</span>';
+    return '<tr'+(i.code===state.sel?' class="sel"':'')+'><td class="code">'+i.code+'</td>'+
+      '<td><button type="button" class="linkbtn" data-area="tbl" data-code="'+i.code+'" aria-label="Show stock movement for '+esc(i.name)+'">'+esc(i.name)+'</button></td>'+
+      '<td style="white-space:normal;min-width:80px">'+esc(i.cat)+'</td>'+
+      '<td class="n">'+qu(i.expected,i.unit)+'</td>'+
+      '<td class="n">'+qu(i.physical,i.unit)+'</td>'+
+      '<td class="n '+i.status+'-t">'+squ(i.variance,i.unit)+'</td>'+
+      '<td class="n '+i.status+'-t">'+pctTxt(i.pct)+'</td>'+
+      '<td class="n">'+qu(i.reorder,i.unit)+'</td>'+
+      '<td><span class="st">'+st+'</span></td></tr>';
+  }).join("");
+  el.innerHTML='<table class="rec"><caption>Sorted to match the Stock Variance chart. Select an item name to view its movement.</caption><thead><tr>'+
+    '<th scope="col">Item<br>Code</th><th scope="col">Item Name</th><th scope="col">Category</th><th scope="col" class="n">Expected<br>Closing</th><th scope="col" class="n">Physical<br>Count</th><th scope="col" class="n">Variance</th><th scope="col" class="n">Variance %</th><th scope="col" class="n">Reorder<br>Level</th><th scope="col">Status</th>'+
+    '</tr></thead><tbody>'+body+'</tbody></table>';
+}
+
+/* ---------- Wastage ---------- */
+function renderWastage(){
+  var list=items.filter(function(i){return i.wastage>0}).sort(function(a,b){return b.wasteCost-a.wasteCost});
+  var max=Math.max.apply(null,list.map(function(i){return i.wasteCost}));
+  var tot=list.reduce(function(s,i){return s+i.wasteCost},0);
+  var rows=list.map(function(i){
+    var notes=i.tx.filter(function(t){return t[3]==="Wastage"}).map(function(t){return t[1]+', '+fd(t[0])+': '+t[6].replace(/; recorded$/,"")}).join(" · ");
+    return '<li><div class="ws-top"><b>'+esc(i.name)+'</b><span class="num">'+rm(i.wasteCost)+'</span></div>'+
+      '<div class="ws-meta">'+qu(i.wastage,i.unit)+' × '+rm(i.cost)+' · '+esc(notes)+'</div>'+
+      '<div class="ws-bar" aria-hidden="true"><i style="width:'+(i.wasteCost/max*100)+'%"></i></div></li>';
+  }).join("");
+  document.getElementById("ws").innerHTML='<ul class="ws">'+rows+'</ul><div class="ws-total"><span>Estimated total</span><span class="num">'+rm(tot)+'</span></div>';
+}
+
+/* ---------- Suppliers ---------- */
+function renderPO(){
+  var order=[],counts={};
+  PO.forEach(function(p){if(!(p[9] in counts)){counts[p[9]]=0;order.push(p[9])}counts[p[9]]++});
+  var cnt=order.map(function(s){return '<div><div class="v num">'+counts[s]+'</div><div class="k">'+esc(s)+'</div></div>'}).join("");
+  var cls=function(s){return s==="Partial"?"partial":s==="Late"?"late":"ontime"};
+  var follow=PO.filter(function(p){return p[9]!=="On time"}).map(function(p){
+    var it=byCode[p[3]],u=it?it.unit:"";
+    var detail=p[9]==="Partial"?'Ordered '+qu(p[5],u)+', received '+qu(p[6],u)+' · '+qu(p[5]-p[6],u)+' outstanding':
+      'Expected '+fd(p[7])+', delivered '+fd(p[8]);
+    return '<li><div class="po-top"><b>'+p[0]+' · '+esc(p[4])+'</b><span class="po-st '+cls(p[9])+'">'+(p[9]==="Partial"?"◐ ":"⏱ ")+esc(p[9])+'</span></div>'+
+      '<div class="po-meta">'+esc(p[2])+' · ordered '+fd(p[1])+'</div><div class="po-meta">'+detail+'. Remark: '+esc(p[10])+'</div></li>';
+  }).join("");
+  var review=PO.filter(function(p){return p[8]<p[1]||p[7]<p[1]}).map(function(p){
+    var which=p[8]<p[1]?'Actual delivery ('+fd(p[8])+')':'Expected delivery ('+fd(p[7])+')';
+    return '<div class="review"><b>⚑ Review '+p[0]+'</b> · '+esc(p[4])+', '+esc(p[2])+'<br>'+which+' is before the order date ('+fd(p[1])+'). Expected delivery '+fd(p[7])+', actual '+fd(p[8])+'. Source status kept as recorded: <strong>'+esc(p[9])+'</strong>.</div>';
+  }).join("");
+  document.getElementById("po").innerHTML='<div class="po-counts" aria-label="Purchase order status counts">'+cnt+'</div>'+
+    '<p class="sub" style="margin:-6px 0 0">'+PO.length+' purchase orders in November.</p>'+
+    '<h3 class="mini">Partial and late deliveries</h3><ul class="po">'+follow+'</ul>'+
+    (review?'<h3 class="mini">Data review</h3>'+review:'');
+}
+
+/* ---------- Validation checks ---------- */
+function renderChecks(){
+  var nShort=items.filter(function(i){return i.status==="short"}).length;
+  var nEx=items.filter(function(i){return i.status==="excess"}).length;
+  var wc=r4(items.reduce(function(s,i){return s+i.wasteCost},0));
+  var checks=[
+    ["Items",15,items.length],["Transactions",49,TX.length],["Discrepancies",11,nShort+nEx],["Shortages",9,nShort],["Excesses",2,nEx],
+    ["Matched",4,items.filter(function(i){return i.status==="match"}).length],["Below reorder",7,items.filter(function(i){return i.below}).length],
+    ["Wastage cost (RM)",69.5,wc]
+  ];
+  document.getElementById("checks").innerHTML=checks.map(function(c){
+    var ok=Math.abs(c[1]-c[2])<1e-6;
+    return '<li><span class="'+(ok?"pass":"fail")+'">'+(ok?"✓":"✗")+'</span> '+c[0]+': '+(c[0].indexOf("RM")>0?c[2].toFixed(2):c[2])+(ok?'':' (expected '+c[1]+')')+'</li>';
+  }).join("");
+  var mm=items.filter(function(i){return i.mismatch});
+  document.getElementById("xcheck").innerHTML=mm.length?'<span class="fail">⚑ '+mm.length+' item(s) where the calculated expected closing differs from the Physical Count sheet: '+mm.map(function(i){return esc(i.code)}).join(", ")+'. Flagged in the table for review.</span>':
+    '<span class="pass">✓</span> Calculated expected closing stock matches the Physical Count sheet for all '+items.length+' items.';
+}
+
+/* ---------- Render cycle ---------- */
+function renderFiltered(){
+  var list=items.filter(passes);
+  document.getElementById("showing").textContent="Showing "+list.length+" of "+items.length+" items";
+  renderChart(list);renderTable(list);
+}
+function renderSelection(){renderWatch();renderMovement()}
+function renderAll(){renderFiltered();renderSelection()}
+
+function select(code,area){
+  state.sel=code;renderAll();
+  var t=document.querySelector('[data-area="'+area+'"][data-code="'+code+'"]');
+  if(t)t.focus();
+}
+
+/* ---------- Events ---------- */
+var cats=[];items.forEach(function(i){if(cats.indexOf(i.cat)<0)cats.push(i.cat)});
+var catSel=document.getElementById("f-cat");
+cats.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;catSel.appendChild(o)});
+
+var fq_=document.getElementById("f-q"),fvs=document.getElementById("f-vs"),fb=document.getElementById("f-below"),fs=document.getElementById("f-sort");
+fq_.addEventListener("input",function(){state.q=fq_.value.trim();renderFiltered()});
+catSel.addEventListener("change",function(){state.cat=catSel.value;renderFiltered()});
+fvs.addEventListener("change",function(){state.vs=fvs.value;renderFiltered()});
+fb.addEventListener("change",function(){state.below=fb.checked;renderFiltered()});
+fs.addEventListener("change",function(){state.sort=fs.value;renderFiltered()});
+function reset(){
+  state.q=DEFAULT.q;state.cat=DEFAULT.cat;state.vs=DEFAULT.vs;state.below=DEFAULT.below;
+  fq_.value="";catSel.value="all";fvs.value="all";fb.checked=false;renderFiltered();
+}
+document.getElementById("f-reset").addEventListener("click",reset);
+
+document.addEventListener("click",function(e){
+  var r=e.target.closest("[data-reset]");if(r){reset();fq_.focus();return}
+  var b=e.target.closest("[data-code]");if(b)select(b.getAttribute("data-code"),b.getAttribute("data-area"));
+});
+
+function listNav(id,sel){
+  document.getElementById(id).addEventListener("keydown",function(e){
+    var k=e.key;if(k!=="ArrowDown"&&k!=="ArrowUp"&&k!=="Home"&&k!=="End")return;
+    var els=Array.prototype.slice.call(this.querySelectorAll(sel)),i=els.indexOf(document.activeElement);
+    if(i<0)return;e.preventDefault();
+    var n=k==="ArrowDown"?Math.min(els.length-1,i+1):k==="ArrowUp"?Math.max(0,i-1):k==="Home"?0:els.length-1;
+    els[n].focus();
+  });
+}
+listNav("vc",".vc-row");listNav("wl",".wl-btn");
+
+renderStrip();renderWastage();renderPO();renderChecks();renderAll();
+})();
+</script>
+</body>
+</html>
